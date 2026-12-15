@@ -173,6 +173,12 @@ describe('tokenizer details', () => {
   })
 })
 
+it.each([1, 7, 65536])('accepts trailing whitespace across %i-byte chunks', async (size) => {
+  const xml = standardFixtureXml()
+  const result = await parse(xml + ' \t\r\n'.repeat(100), size)
+  expect(result.daily).toEqual((await parse(xml)).daily)
+})
+
 describe('error cases', () => {
   it('rejects XML that is not an Apple Health export', async () => {
     await expect(parse('<?xml version="1.0"?><note><to>x</to></note>')).rejects.toMatchObject({

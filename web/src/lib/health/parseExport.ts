@@ -218,7 +218,10 @@ export async function parseExport(
       head += text
       if (head.length >= HEADER_CHARS) checkHeader()
     }
-    const trimmed = text.trimEnd()
+    // XML whitespace is limited to space, tab, carriage return and newline.
+    let end = text.length
+    while (end > 0 && ' \t\r\n'.includes(text[end - 1])) end--
+    const trimmed = text.slice(0, end)
     if (trimmed.length > 0) {
       closedBeforeWhitespace = (tail + trimmed).endsWith(CLOSING_TAG)
     }

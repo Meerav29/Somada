@@ -179,6 +179,13 @@ it.each([1, 7, 65536])('accepts trailing whitespace across %i-byte chunks', asyn
   expect(result.daily).toEqual((await parse(xml)).daily)
 })
 
+it.each([1, 7, 65536])('rejects non-XML trailing whitespace at chunk size %i', async (size) => {
+  for (const invalid of ['\f', '\u00a0']) {
+    const xml = standardFixtureXml() + invalid + ' '.repeat(100)
+    await expect(parse(xml, size)).rejects.toMatchObject({ code: 'corrupt-file' })
+  }
+})
+
 describe('error cases', () => {
   it('rejects XML that is not an Apple Health export', async () => {
     await expect(parse('<?xml version="1.0"?><note><to>x</to></note>')).rejects.toMatchObject({

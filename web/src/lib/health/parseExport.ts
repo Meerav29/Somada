@@ -180,6 +180,7 @@ export async function parseExport(
   let head = ''
   let headerChecked = false
   let tail = ''
+  let closedBeforeWhitespace = false
   let recordsSeen = 0
   let recordsKept = 0
   let xmlBytes = 0
@@ -217,6 +218,13 @@ export async function parseExport(
       head += text
       if (head.length >= HEADER_CHARS) checkHeader()
     }
+    // XML whitespace is limited to space, tab, carriage return and newline.
+    let end = text.length
+    while (end > 0 && ' \t\r\n'.includes(text[end - 1])) end--
+    const trimmed = text.slice(0, end)
+    if (trimmed.length > 0) {
+      closedBeforeWhitespace = (tail + trimmed).endsWith(CLOSING_TAG)
+    }
     tail = (tail + text).slice(-32)
     carry = scan(carry + text)
   }
@@ -230,7 +238,7 @@ export async function parseExport(
   if (flushed) ingest(flushed)
 
   if (!headerChecked) checkHeader()
-  if (!tail.includes(CLOSING_TAG)) {
+  if (!closedBeforeWhitespace && !tail.includes(CLOSING_TAG)) {
     throw new UploadError('corrupt-file', 'The file ends before </HealthData>')
   }
   if (days.size === 0) {
